@@ -20,10 +20,10 @@ import json
 import threading
 from rosidl_runtime_py import message_to_ordereddict
 
-SHORE_URI = "wss://shore.stevenseboat.org/api"
+# SHORE_URI = "wss://shore.stevenseboat.org/api"
 
 
-# SHORE_URI = "ws://localhost:5001/api"
+SHORE_URI = "ws://localhost:5001/api"
 
 
 def get_time_in_ms(time: Time):
@@ -208,12 +208,13 @@ class ShoreDataCollector(Node):
             )  # ALARM: Shore Comms Websocket failure
 
     async def send_initial_ident(self):
-        output_data = {"type": "ident", "message": "boat"}
+        output_data = {"type": "ident", "message": "boat", "boat_type": "unmanned"}
         await self.websocket.send(json.dumps(output_data))
 
     async def send_data_to_shore(self, ignore_empty):
         if len(self.data) == 0 and ignore_empty:
             return
+        self.add_data("boat_type", "unmanned")
         output_data = {"type": "data", "payload": self.data}
         if self.isReplay:
             output_data["replay"] = True
