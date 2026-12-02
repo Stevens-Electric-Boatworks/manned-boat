@@ -10,6 +10,10 @@ launch:
             value: 100
           - name: "replay_mode"
             value: false
+          - name: "boat_type"
+            value: "manned"
+          - name: "shore_uri"
+            value: "wss://shore.stevenseboat.org/api"
 
   - node:
       pkg: "alarms_manager_node"

@@ -22,6 +22,14 @@ void FakeDataTransmitter::send_log(const LogData &log_data) {
     this->logs_.push_back(log_data);
 }
 
+void FakeDataTransmitter::send_alarm_resolve(const int16_t alarm_id) {
+    this->resolves_.push_back(alarm_id);
+}
+
+void FakeDataTransmitter::assert_has_resolves(const std::vector<int16_t> &alarm_ids) const {
+    ASSERT_EQ(this->resolves_, alarm_ids);
+}
+
 void FakeDataTransmitter::assert_has_can_status(const uint8_t can_state) const {
     ASSERT_EQ(this->can_bus_state_, can_state);
 }
