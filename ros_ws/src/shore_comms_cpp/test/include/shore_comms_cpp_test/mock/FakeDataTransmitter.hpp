@@ -17,6 +17,8 @@ public:
 
     void send_log(const LogData &log_data) override;
 
+    void send_alarm_resolve(int16_t alarm_id) override;
+
     void assert_has_data(const nlohmann::json &json) const;
 
     void assert_has_can_status(uint8_t can_state) const;
@@ -25,11 +27,14 @@ public:
 
     void assert_has_log(const LogData &log_data, int amount);
 
+    void assert_has_resolves(const std::vector<int16_t> &alarm_ids) const;
+
 private:
     nlohmann::json data;
     uint8_t can_bus_state_ = 0;
     std::vector<Alarm> alarms_;
     std::vector<LogData> logs_;
+    std::vector<int16_t> resolves_;
 };
 
 

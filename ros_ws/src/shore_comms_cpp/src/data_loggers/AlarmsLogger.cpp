@@ -15,7 +15,7 @@ AlarmsLogger::AlarmsLogger(const std::shared_ptr<IDataReceiver<type> > &data,
 
 void AlarmsLogger::on_data(const type data) const {
     auto const alarm = Alarm{
-        data.error_code, get_time_from_msg(data.timestamp), data.message
+        data.error_code, get_time_from_msg(data.timestamp), data.message, data.severity
     };
     this->data_transmitter->send_alarm(alarm);
 }

@@ -1,9 +1,6 @@
 %YAML 1.2
 ---
 launch:
-  - set_env:
-      name: "EBOAT_TYPE"
-      value: "unmanned"
   - include:
       file: $(find-pkg-share mavros)/launch/apm.launch
       arg:
@@ -20,6 +17,10 @@ launch:
           value: 100
         - name: "replay_mode"
           value: false
+        - name: "boat_type"
+          value: "unmanned"
+        - name: "shore_uri"
+          value: "wss://shore.stevenseboat.org/api"
 
   - node:
         pkg: "alarms_manager_node"

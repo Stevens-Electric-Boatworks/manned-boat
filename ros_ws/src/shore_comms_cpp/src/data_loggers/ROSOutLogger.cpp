@@ -14,6 +14,6 @@ ROSOutLogger::ROSOutLogger(const std::shared_ptr<IDataReceiver<type> > &data,
 void ROSOutLogger::on_data(const type data) const {
     this->data_transmitter->send_log(LogData{
         get_time_from_msg(data.stamp), data.msg, data.file,
-        data.function, data.line, data.level
+        data.function, data.line, data.level, data.name
     });
 }

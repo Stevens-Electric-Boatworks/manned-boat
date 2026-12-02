@@ -14,6 +14,16 @@ set(shore_comms_cpp_srcs
         src/data_loggers/OutletCoolantLogger.cpp
         src/data_loggers/GPSLogger.cpp
         src/data_loggers/GPSVTGLogger.cpp
+        src/data_loggers/AlarmResolveLogger.cpp
+        src/data_loggers/GPSSatsLogger.cpp
+        src/data_loggers/GPSSatModeLogger.cpp
+        src/data_loggers/CellLogger.cpp
+        src/data_loggers/BMSCellVoltageLogger.cpp
+        src/data_loggers/BMSPackSummaryLogger.cpp
+        src/data_loggers/BMSSOCSummaryLogger.cpp
+        src/data_loggers/BMSMcuSummaryLogger.cpp
+        src/data_loggers/ThermistorLogger.cpp
+        src/data_loggers/SysUtilLogger.cpp
         src/data_transmitter/WebsocketDataTransmitter.cpp
         src/DataLoggers.cpp
 
@@ -27,6 +37,15 @@ set(shore_comms_cpp_srcs
         src/data_receivers/instantiations/OutletCoolantDataReceiver.cpp
         src/data_receivers/instantiations/GPSDataReceiver.cpp
         src/data_receivers/instantiations/GPSVTGDataReceiver.cpp
+        src/data_receivers/instantiations/GPSSVDataReceiver.cpp
+        src/data_receivers/instantiations/GPGSADataReceiver.cpp
+        src/data_receivers/instantiations/CellDataReceiver.cpp
+        src/data_receivers/instantiations/BMSCellVoltageReceiver.cpp
+        src/data_receivers/instantiations/BMSPackSummaryReceiver.cpp
+        src/data_receivers/instantiations/BMSSOCSummaryReceiver.cpp
+        src/data_receivers/instantiations/BMSMcuSummaryReceiver.cpp
+        src/data_receivers/instantiations/CANThermistorReceiver.cpp
+        src/data_receivers/instantiations/SysUtilDataReceiver.cpp
 )
 set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 
