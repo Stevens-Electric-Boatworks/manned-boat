@@ -5,7 +5,6 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif ()
 set(shore_comms_cpp_srcs
-        src/data_receivers/ROSDataReceiver.cpp
         src/data_loggers/CANBusStateLogger.cpp
         src/data_loggers/MotorDataLogger.cpp
         src/data_loggers/BoatTimeLogger.cpp
@@ -17,6 +16,17 @@ set(shore_comms_cpp_srcs
         src/data_loggers/GPSVTGLogger.cpp
         src/data_transmitter/WebsocketDataTransmitter.cpp
         src/DataLoggers.cpp
+
+        # One file per message type: explicit ROSDataReceiver<T> instantiations
+        src/data_receivers/instantiations/LogReceiver.cpp
+        src/data_receivers/instantiations/TimeReceiver.cpp
+        src/data_receivers/instantiations/CANBusStatusReceiver.cpp
+        src/data_receivers/instantiations/CANMotorDataReceiver.cpp
+        src/data_receivers/instantiations/ShoreBoatAlarmReceiver.cpp
+        src/data_receivers/instantiations/InletCoolantDataReceiver.cpp
+        src/data_receivers/instantiations/OutletCoolantDataReceiver.cpp
+        src/data_receivers/instantiations/GPSDataReceiver.cpp
+        src/data_receivers/instantiations/GPSVTGDataReceiver.cpp
 )
 set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 

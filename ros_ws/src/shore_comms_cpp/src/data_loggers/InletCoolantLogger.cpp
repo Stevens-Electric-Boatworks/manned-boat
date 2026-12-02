@@ -1,6 +1,5 @@
 #include "shore_comms_cpp/data_loggers/InletCoolantLogger.hpp"
 #include <rclcpp/rclcpp.hpp>
-#include "shore_comms_cpp/Helpers.hpp"
 
 InletCoolantLogger::InletCoolantLogger(const std::shared_ptr<IDataReceiver<type> > &data,
                                        const std::shared_ptr<IDataTransmitter> &transmitter, bool replay_mode)

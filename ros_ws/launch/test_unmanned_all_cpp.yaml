@@ -1,0 +1,55 @@
+%YAML 1.2
+---
+launch:
+  - set_env:
+      name: "EBOAT_TYPE"
+      value: "unmanned"
+  - include:
+      file: $(find-pkg-share mavros)/launch/apm.launch
+      arg:
+        - name: "fcu_url"
+          value: "serial:///dev/ttyACM0"
+        - name: "gcu_url"
+          value: "udp://127.0.0.1:14555@"
+  - node:
+      pkg: "shore_comms_cpp"
+      exec: "shore"
+      name: "shore_comms"
+      param:
+        - name: "data_send"
+          value: 100
+        - name: "replay_mode"
+          value: false
+
+  - node:
+        pkg: "alarms_manager_node"
+        exec: "main"
+        name: "alarms_watchdog"
+        param:
+          - name: "faults_file"
+            value: "~/eboat_src/data/FAULTS.csv"
+
+  - node:
+        pkg: "can_node"
+        exec: "test"
+        name: "can_node"
+
+  - node:
+        pkg: "motion_node"
+        exec: "test"
+        name: "motion_node"
+        param:
+          - name: "gnss_serial_fd"
+            value: "/tmp/ttyUSB1_fake"
+  - node:
+        pkg: "cell_node"
+        exec: "test"
+        name: "cell_node"
+  - node:
+        pkg: "time_node"
+        exec: "time_node"
+        name: "time"
+
+  - node:
+        pkg: "sys_util_node"
+        exec: "sys_util"
