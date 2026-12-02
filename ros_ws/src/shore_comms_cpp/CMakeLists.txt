@@ -18,9 +18,6 @@ set(shore_comms_cpp_srcs
         src/data_transmitter/WebsocketDataTransmitter.cpp
         src/DataLoggers.cpp
 )
-add_executable(shore src/shore_comms.cpp ${shore_comms_cpp_srcs})
-target_include_directories(shore PUBLIC include/)
-
 set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 
 # find dependencies
@@ -32,8 +29,10 @@ find_package(boat_common_libs_cpp REQUIRED)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/../IXWebSocket IXWebSocket_build)
 
-# Create library from sources
-target_link_libraries(shore
+# Compile the sources once; both the node and the tests link against this
+add_library(shore_comms_core STATIC ${shore_comms_cpp_srcs})
+target_include_directories(shore_comms_core PUBLIC include/)
+target_link_libraries(shore_comms_core
         PUBLIC
         rclcpp::rclcpp
         ${std_msgs_TARGETS}
@@ -41,6 +40,18 @@ target_link_libraries(shore
         ${boat_common_libs_cpp_TARGETS}
         ixwebsocket
 )
+
+target_precompile_headers(shore_comms_core PRIVATE
+        <vector>
+        <string>
+        <memory>
+        <rclcpp/rclcpp.hpp>
+        <ixwebsocket/IXWebSocket.h>
+)
+
+add_executable(shore src/shore_comms.cpp)
+target_link_libraries(shore PRIVATE shore_comms_core)
+target_precompile_headers(shore REUSE_FROM shore_comms_core)
 
 install(TARGETS shore DESTINATION lib/${PROJECT_NAME})
 
@@ -54,18 +65,9 @@ if(BUILD_TESTING)
             test/data_loggers_test.cpp
             test/helpers_test.cpp
     )
-    ament_add_gtest(${PROJECT_NAME}_test ${tests} ${tests_libs} ${shore_comms_cpp_srcs})
-    target_include_directories(${PROJECT_NAME}_test PUBLIC
-            test/include/
-            include/
-    )
-    target_link_libraries(${PROJECT_NAME}_test
-            rclcpp::rclcpp
-            ${std_msgs_TARGETS}
-            ${boat_data_interfaces_TARGETS}
-            ${boat_common_libs_cpp_TARGETS}
-            ixwebsocket
-    )
+    ament_add_gtest(${PROJECT_NAME}_test ${tests} ${tests_libs})
+    target_include_directories(${PROJECT_NAME}_test PRIVATE test/include/)
+    target_link_libraries(${PROJECT_NAME}_test shore_comms_core)
 endif()
 
 ament_package()
