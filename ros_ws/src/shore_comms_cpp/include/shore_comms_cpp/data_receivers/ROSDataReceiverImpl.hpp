@@ -13,7 +13,6 @@ ROSDataReceiver<T>::ROSDataReceiver(const std::string &topic_name,
     : IDataReceiver<T>(topic_name),
       node_(node) {
     // Create ROS subscription
-    RCLCPP_INFO(node->get_logger(), "Logging topic '%s'", topic_name.c_str());
     sub_ = node_->create_subscription<T>(
         topic_name, 10,
         [this](T data_msg) {

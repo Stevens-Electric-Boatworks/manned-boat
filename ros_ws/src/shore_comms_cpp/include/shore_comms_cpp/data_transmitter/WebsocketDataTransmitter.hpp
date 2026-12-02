@@ -8,7 +8,6 @@
 #include "ixwebsocket/IXWebSocket.h"
 #include <boat_common_libs_cpp/AlarmPublisher.hpp>
 #include <atomic>
-#include <cstdint>
 
 struct WebsocketConfig {
     std::string shore_uri;

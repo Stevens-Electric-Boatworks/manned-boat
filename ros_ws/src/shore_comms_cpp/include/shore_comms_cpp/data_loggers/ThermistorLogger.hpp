@@ -11,7 +11,7 @@ class ThermistorLogger : public IDataLogger<boat_data_interfaces::msg::CANThermi
 public:
     using type = boat_data_interfaces::msg::CANThermistor;
     explicit ThermistorLogger(const std::shared_ptr<IDataReceiver<type>>&, const std::shared_ptr<IDataTransmitter>&, bool,
-                             const std::string &data_name);
+                             std::string data_name);
     void on_data(const type &data) const;
 
 private:

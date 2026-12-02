@@ -1,16 +1,18 @@
 #include "shore_comms_cpp/data_loggers/MotorDataLogger.hpp"
-#include <rclcpp/rclcpp.hpp>
 
-MotorDataLogger::MotorDataLogger(const std::shared_ptr<IDataReceiver<type> > &data,
-                                 const std::shared_ptr<IDataTransmitter> &data_transmitter, bool replay_mode,
+MotorDataLogger::MotorDataLogger(const std::shared_ptr<IDataReceiver<type>>& data,
+                                 const std::shared_ptr<IDataTransmitter>& data_transmitter, const bool replay_mode,
                                  const Motor motor)
-    : IDataLogger(data, data_transmitter, replay_mode), motor_(motor) {
-    data->set_callback([this](const type &data_msg) {
+    : IDataLogger(data, data_transmitter, replay_mode), motor_(motor)
+{
+    data->set_callback([this](const type& data_msg)
+    {
         on_data(data_msg);
     });
 }
 
-void MotorDataLogger::on_data(const type &data) const {
+void MotorDataLogger::on_data(const type& data) const
+{
     const std::string prefix = motor_ == Motor::A ? "motor_a." : "motor_b.";
     nlohmann::json j = {
         {prefix + "voltage", data.voltage},
@@ -23,10 +25,13 @@ void MotorDataLogger::on_data(const type &data) const {
         {prefix + "current_limit_reason", data.current_limit_reason},
         {prefix + "current_limited", data.current_limited},
     };
-    if (motor_ == Motor::A) {
+    if (motor_ == Motor::A)
+    {
         j["motors.throttle"] = data.throttle_percentage;
         j["motors.rpm"] = data.rpm;
-    } else {
+    }
+    else
+    {
         j["motor_b.throttle_mv"] = data.throttle_mv;
     }
     this->data_transmitter->send_data(j);
