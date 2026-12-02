@@ -1,6 +1,12 @@
 %YAML 1.2
 ---
 launch:
+  - arg:
+      name: "shore_uri"
+      default: "wss://shore.stevenseboat.org/api"
+  - arg:
+      name: "replay_mode"
+      default: "false"
   - include:
       file: $(find-pkg-share mavros)/launch/apm.launch
       arg:
@@ -14,13 +20,13 @@ launch:
       name: "shore_comms_cpp"
       param:
         - name: "data_send"
-          value: 100
+          value: 25
         - name: "replay_mode"
-          value: false
+          value: "$(var replay_mode)"
         - name: "boat_type"
           value: "unmanned"
         - name: "shore_uri"
-          value: "wss://shore.stevenseboat.org/api"
+          value: "$(var shore_uri)"
 
   - node:
         pkg: "alarms_manager_node"
