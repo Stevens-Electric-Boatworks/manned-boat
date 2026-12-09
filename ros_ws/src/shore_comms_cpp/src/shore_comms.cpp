@@ -3,8 +3,8 @@
 //
 
 #include <memory>
+#include <geometry_msgs/msg/detail/twist_stamped__struct.hpp>
 
-#include "builtin_interfaces/msg/time.hpp"
 #include "rcl_interfaces/msg/log.hpp"
 #include "shore_comms_cpp/DataLoggers.hpp"
 #include "shore_comms_cpp/Helpers.hpp"
@@ -26,6 +26,7 @@
 #include "shore_comms_cpp/data_loggers/SysUtilLogger.hpp"
 #include "shore_comms_cpp/data_loggers/manned/ThermistorLogger.hpp"
 #include "shore_comms_cpp/data_loggers/unmanned/FcuImuLogger.hpp"
+#include "shore_comms_cpp/data_loggers/unmanned/GpsVelLogger.hpp"
 
 using namespace boat_data_interfaces::msg;
 
@@ -105,6 +106,8 @@ public:
                 "/imu/data",
                 rclcpp::QoS(rclcpp::KeepLast(5)).reliability(rclcpp::ReliabilityPolicy::BestEffort).durability(
                     rclcpp::DurabilityPolicy::Volatile));
+            this->log_data<geometry_msgs::msg::TwistStamped, unmanned::GpsVelLogger>(
+                    "/global_position/raw/gps_vel");
         }
 
 

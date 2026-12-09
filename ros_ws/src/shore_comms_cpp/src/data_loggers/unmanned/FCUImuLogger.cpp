@@ -25,8 +25,6 @@ namespace unmanned {
         double pitch_deg = pitch_rad * (180.0 / M_PI);
         double yaw_deg = yaw_rad * (180.0 / M_PI);
 
-        printf("Outputting the imu data");
-
         this->data_transmitter->send_data({
             {"imu.roll", roll_deg},
             {"imu.pitch", pitch_deg},
