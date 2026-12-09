@@ -8,6 +8,10 @@ launch:
       param:
           - name: "data_send"
             value: 100
+          - name: "boat_type"
+            value: "manned"
+          - name: "shore_uri"
+            value: "wss://shore.stevenseboat.org/api"
 
   - node:
       pkg: "alarms_manager_node"
