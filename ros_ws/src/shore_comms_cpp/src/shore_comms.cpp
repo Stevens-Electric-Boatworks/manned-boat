@@ -27,6 +27,7 @@
 #include "shore_comms_cpp/data_loggers/manned/ThermistorLogger.hpp"
 #include "shore_comms_cpp/data_loggers/unmanned/FcuImuLogger.hpp"
 #include "shore_comms_cpp/data_loggers/unmanned/GpsVelLogger.hpp"
+#include "shore_comms_cpp/data_loggers/unmanned/NavSatLogger.hpp"
 
 using namespace boat_data_interfaces::msg;
 
@@ -102,12 +103,12 @@ public:
         }
         if (boat_type == "unmanned")
         {
-            this->log_data<sensor_msgs::msg::Imu, unmanned::FcuImuLogger>(
-                "/imu/data",
-                rclcpp::QoS(rclcpp::KeepLast(5)).reliability(rclcpp::ReliabilityPolicy::BestEffort).durability(
-                    rclcpp::DurabilityPolicy::Volatile));
-            this->log_data<geometry_msgs::msg::TwistStamped, unmanned::GpsVelLogger>(
-                    "/global_position/raw/gps_vel");
+            this->log_data_mavros<sensor_msgs::msg::Imu, unmanned::FcuImuLogger>(
+                "/imu/data");
+            this->log_data_mavros<geometry_msgs::msg::TwistStamped, unmanned::GpsVelLogger>(
+            "/global_position/raw/gps_vel");
+
+            this->log_data_mavros<sensor_msgs::msg::NavSatFix, unmanned::NavSatLogger>("/global_position/global");
         }
 
 
@@ -120,6 +121,14 @@ public:
 private:
     std::shared_ptr<DataLoggers> data_loggers;
     OnSetParametersCallbackHandle::SharedPtr param_callback_handle;
+
+
+    template <typename T, typename L, typename... Args>
+    void log_data_mavros(const std::string& topic_name, Args&&... logger_args)
+    {
+        this->log_data<T, L>(topic_name, rclcpp::QoS(rclcpp::KeepLast(5)).reliability(rclcpp::ReliabilityPolicy::BestEffort).durability(
+            rclcpp::DurabilityPolicy::Volatile), logger_args...);
+    }
 
     template <typename T, typename L, typename... Args>
     void log_data(const std::string& topic_name, const rclcpp::QoS& qos = 10, Args&&... logger_args)

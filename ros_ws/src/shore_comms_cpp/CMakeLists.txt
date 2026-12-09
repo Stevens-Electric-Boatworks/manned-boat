@@ -30,6 +30,7 @@ set(shore_comms_cpp_srcs
         # unmanned
         src/data_loggers/unmanned/FCUImuLogger.cpp
         src/data_loggers/unmanned/GpsVelLogger.cpp
+        src/data_loggers/unmanned/NavSatLogger.cpp
 
         # One file per message type: explicit ROSDataReceiver<T> instantiations
         src/data_receivers/instantiations/LogReceiver.cpp
@@ -56,6 +57,7 @@ set(shore_comms_cpp_srcs
         #unmanned
         src/data_receivers/instantiations/unmanned/FcuImuDataReceiver.cpp
         src/data_receivers/instantiations/unmanned/GpsVelDataReceiver.cpp
+        src/data_receivers/instantiations/unmanned/NavSatDataReciever.cpp
 )
 set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 
