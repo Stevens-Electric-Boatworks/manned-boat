@@ -6,28 +6,28 @@
 
 #include "shore_comms_cpp_test/mock/FakeDataReceiver.hpp"
 #include "shore_comms_cpp_test/mock/FakeDataTransmitter.hpp"
-#include "shore_comms_cpp/data_loggers/MotorDataLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/MotorDataLogger.hpp"
 #include "boat_data_interfaces/msg/can_motor_data.hpp"
 #include "shore_comms_cpp/Helpers.hpp"
-#include "shore_comms_cpp/data_loggers/AlarmsLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/AlarmsLogger.hpp"
 #include "shore_comms_cpp/data_loggers/BoatTimeLogger.hpp"
-#include "shore_comms_cpp/data_loggers/CANBusStateLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSVTGLogger.hpp"
-#include "shore_comms_cpp/data_loggers/InletCoolantLogger.hpp"
-#include "shore_comms_cpp/data_loggers/OutletCoolantLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/CANBusStateLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSVTGLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/InletCoolantLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/OutletCoolantLogger.hpp"
 #include "shore_comms_cpp/data_loggers/ROSOutLogger.hpp"
 #include "shore_comms_cpp_test/LoggerTestHelper.hpp"
-#include "shore_comms_cpp/data_loggers/AlarmResolveLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSCellVoltageLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSMcuSummaryLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSPackSummaryLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSSOCSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/AlarmResolveLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSCellVoltageLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSMcuSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSPackSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSSOCSummaryLogger.hpp"
 #include "shore_comms_cpp/data_loggers/CellLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSSatModeLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSSatsLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSSatModeLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSSatsLogger.hpp"
 #include "shore_comms_cpp/data_loggers/SysUtilLogger.hpp"
-#include "shore_comms_cpp/data_loggers/ThermistorLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/ThermistorLogger.hpp"
 
 using namespace boat_data_interfaces::msg;
 
@@ -55,8 +55,8 @@ boat_data_interfaces::msg::CANMotorData create_test_motor_msg() {
 }
 
 TEST(shore_comms_cpp, motor_a_logger_test) {
-    const auto motor_logger = LoggerTestHelper<boat_data_interfaces::msg::CANMotorData, MotorDataLogger>(
-        false, Motor::A);
+    const auto motor_logger = LoggerTestHelper<boat_data_interfaces::msg::CANMotorData, manned::MotorDataLogger>(
+        false, manned::Motor::A);
     motor_logger.rec->on_data(create_test_motor_msg());
     motor_logger.transmitter->assert_has_data({
         {"motor_a.voltage", 51},
@@ -74,8 +74,8 @@ TEST(shore_comms_cpp, motor_a_logger_test) {
 }
 
 TEST(shore_comms_cpp, motor_b_logger_test) {
-    const auto motor_logger = LoggerTestHelper<boat_data_interfaces::msg::CANMotorData, MotorDataLogger>(
-        false, Motor::B);
+    const auto motor_logger = LoggerTestHelper<boat_data_interfaces::msg::CANMotorData, manned::MotorDataLogger>(
+        false, manned::Motor::B);
     motor_logger.rec->on_data(create_test_motor_msg());
     motor_logger.transmitter->assert_has_data({
         {"motor_b.voltage", 51},
@@ -101,7 +101,7 @@ TEST(shore_comms_cpp, boat_time_logger_test) {
 }
 
 TEST(shore_comms_cpp, can_bus_status_logger_test) {
-    const auto can_state_logger = LoggerTestHelper<boat_data_interfaces::msg::CANBusStatus, CANBusStateLogger>(false);
+    const auto can_state_logger = LoggerTestHelper<boat_data_interfaces::msg::CANBusStatus, manned::CANBusStateLogger>(false);
     auto msg = boat_data_interfaces::msg::CANBusStatus();
     msg.bus_state = boat_data_interfaces::msg::CANBusStatus::ONLINE;
     can_state_logger.rec->on_data(msg);
@@ -109,7 +109,7 @@ TEST(shore_comms_cpp, can_bus_status_logger_test) {
 }
 
 TEST(shore_comms_cpp, gps_vtg_logger_test) {
-    const auto can_state_logger = LoggerTestHelper<boat_data_interfaces::msg::GPSVTGData, GPSVTGLogger>(false);
+    const auto can_state_logger = LoggerTestHelper<boat_data_interfaces::msg::GPSVTGData, manned::GPSVTGLogger>(false);
     auto msg = boat_data_interfaces::msg::GPSVTGData();
     msg.speed = -5;
     msg.true_track = 97;
@@ -121,7 +121,7 @@ TEST(shore_comms_cpp, gps_vtg_logger_test) {
 }
 
 TEST(shore_comms_cpp, gps_logger_test) {
-    const auto gps_logger = LoggerTestHelper<boat_data_interfaces::msg::GPSData, GPSLogger>(false);
+    const auto gps_logger = LoggerTestHelper<boat_data_interfaces::msg::GPSData, manned::GPSLogger>(false);
     auto msg = boat_data_interfaces::msg::GPSData();
     msg.lat = -27.2712636;
     msg.lon = 17.283127129;
@@ -133,7 +133,7 @@ TEST(shore_comms_cpp, gps_logger_test) {
 }
 
 TEST(shore_comms_cpp, inlet_coolant_logger_test) {
-    const auto inlet_logger = LoggerTestHelper<boat_data_interfaces::msg::InletCoolantData, InletCoolantLogger>(false);
+    const auto inlet_logger = LoggerTestHelper<boat_data_interfaces::msg::InletCoolantData, manned::InletCoolantLogger>(false);
     auto msg = boat_data_interfaces::msg::InletCoolantData();
     msg.inlet_temp = 27.273;
     inlet_logger.rec->on_data(msg);
@@ -144,7 +144,7 @@ TEST(shore_comms_cpp, inlet_coolant_logger_test) {
 
 TEST(shore_comms_cpp, outlet_coolant_logger_test) {
     const auto outlet_logger = LoggerTestHelper<boat_data_interfaces::msg::OutletCoolantData,
-        OutletCoolantLogger>(false);
+        manned::OutletCoolantLogger>(false);
     auto msg = boat_data_interfaces::msg::OutletCoolantData();
     msg.outlet_temp = 83.273;
     outlet_logger.rec->on_data(msg);
@@ -154,7 +154,7 @@ TEST(shore_comms_cpp, outlet_coolant_logger_test) {
 }
 
 TEST(shore_comms_cpp, alarms_publisher_test) {
-    const auto boat_alarm_logger = LoggerTestHelper<boat_data_interfaces::msg::ShoreBoatAlarm, AlarmsLogger>(false);
+    const auto boat_alarm_logger = LoggerTestHelper<boat_data_interfaces::msg::ShoreBoatAlarm, manned::AlarmsLogger>(false);
     auto msg = boat_data_interfaces::msg::ShoreBoatAlarm();
     msg.error_code = 5;
     msg.message = "USB Port 5 has failed!";
@@ -197,7 +197,7 @@ TEST(shore_comms_cpp, logger_publisher_test) {
 
 
 TEST(shore_comms_cpp, can_bus_status_sends_no_data_test) {
-    const auto logger = LoggerTestHelper<CANBusStatus, CANBusStateLogger>(false);
+    const auto logger = LoggerTestHelper<CANBusStatus, manned::CANBusStateLogger>(false);
     auto msg = CANBusStatus();
     msg.bus_state = CANBusStatus::TESTING;
     logger.rec->on_data(msg);
@@ -205,7 +205,7 @@ TEST(shore_comms_cpp, can_bus_status_sends_no_data_test) {
 }
 
 TEST(shore_comms_cpp, alarm_resolve_logger_test) {
-    const auto logger = LoggerTestHelper<ShoreBoatAlarm, AlarmResolveLogger>(false);
+    const auto logger = LoggerTestHelper<ShoreBoatAlarm, manned::AlarmResolveLogger>(false);
     auto msg = ShoreBoatAlarm();
     msg.error_code = 12;
     logger.rec->on_data(msg);
@@ -215,7 +215,7 @@ TEST(shore_comms_cpp, alarm_resolve_logger_test) {
 }
 
 TEST(shore_comms_cpp, gps_sats_logger_test) {
-    const auto logger = LoggerTestHelper<GPSSVData, GPSSatsLogger>(false);
+    const auto logger = LoggerTestHelper<GPSSVData, manned::GPSSatsLogger>(false);
     auto msg = GPSSVData();
     auto sat = Satellite();
     sat.prn = 7;
@@ -236,13 +236,13 @@ TEST(shore_comms_cpp, gps_sats_logger_test) {
 }
 
 TEST(shore_comms_cpp, gps_sats_logger_empty_test) {
-    const auto logger = LoggerTestHelper<GPSSVData, GPSSatsLogger>(false);
+    const auto logger = LoggerTestHelper<GPSSVData, manned::GPSSatsLogger>(false);
     logger.rec->on_data(GPSSVData());
     logger.transmitter->assert_has_data({{"sats", nlohmann::json::array()}});
 }
 
 TEST(shore_comms_cpp, gps_sat_mode_logger_test) {
-    const auto logger = LoggerTestHelper<GPGSAData, GPSSatModeLogger>(false);
+    const auto logger = LoggerTestHelper<GPGSAData, manned::GPSSatModeLogger>(false);
     auto msg = GPGSAData();
     msg.op_mode = "A";
     msg.mode = 3;
@@ -294,7 +294,7 @@ TEST(shore_comms_cpp, cell_logger_test) {
 }
 
 TEST(shore_comms_cpp, bms_cell_voltage_logger_test) {
-    const auto logger = LoggerTestHelper<BMSCellVoltage, BMSCellVoltageLogger>(false);
+    const auto logger = LoggerTestHelper<BMSCellVoltage, manned::BMSCellVoltageLogger>(false);
     auto msg = BMSCellVoltage();
     msg.high = 42;
     msg.low = -3;
@@ -308,7 +308,7 @@ TEST(shore_comms_cpp, bms_cell_voltage_logger_test) {
 }
 
 TEST(shore_comms_cpp, bms_pack_summary_logger_test) {
-    const auto logger = LoggerTestHelper<BMSPackSummary, BMSPackSummaryLogger>(false);
+    const auto logger = LoggerTestHelper<BMSPackSummary, manned::BMSPackSummaryLogger>(false);
     auto msg = BMSPackSummary();
     msg.pack_voltage_raw = 52.5f;
     msg.pack_current_raw = -12.25f;
@@ -320,7 +320,7 @@ TEST(shore_comms_cpp, bms_pack_summary_logger_test) {
 }
 
 TEST(shore_comms_cpp, bms_soc_summary_logger_test) {
-    const auto logger = LoggerTestHelper<BMSSOCSummary, BMSSOCSummaryLogger>(false);
+    const auto logger = LoggerTestHelper<BMSSOCSummary, manned::BMSSOCSummaryLogger>(false);
     auto msg = BMSSOCSummary();
     msg.soc_percent = 87.5f;
     msg.pack_kwhr = 12;
@@ -334,7 +334,7 @@ TEST(shore_comms_cpp, bms_soc_summary_logger_test) {
 }
 
 TEST(shore_comms_cpp, bms_mcu_summary_logger_test) {
-    const auto logger = LoggerTestHelper<BMSMcuSummary, BMSMcuSummaryLogger>(false);
+    const auto logger = LoggerTestHelper<BMSMcuSummary, manned::BMSMcuSummaryLogger>(false);
     auto msg = BMSMcuSummary();
     msg.charge_state = 2;
     msg.alerts = -1;
@@ -348,8 +348,8 @@ TEST(shore_comms_cpp, bms_mcu_summary_logger_test) {
 }
 
 TEST(shore_comms_cpp, thermistor_logger_test) {
-    const auto cooling = LoggerTestHelper<CANThermistor, ThermistorLogger>(false, std::string("cooling_temp"));
-    const auto booster = LoggerTestHelper<CANThermistor, ThermistorLogger>(false, std::string("booster_temp"));
+    const auto cooling = LoggerTestHelper<CANThermistor, manned::ThermistorLogger>(false, std::string("cooling_temp"));
+    const auto booster = LoggerTestHelper<CANThermistor, manned::ThermistorLogger>(false, std::string("booster_temp"));
     auto msg = CANThermistor();
     msg.temp = 41.5f;
     cooling.rec->on_data(msg);

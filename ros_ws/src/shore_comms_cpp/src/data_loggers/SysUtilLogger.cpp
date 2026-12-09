@@ -1,4 +1,4 @@
-#include "shore_comms_cpp/data_loggers/SysUtilLogger.hpp"
+#include <shore_comms_cpp/data_loggers/SysUtilLogger.hpp>
 
 SysUtilLogger::SysUtilLogger(const std::shared_ptr<IDataReceiver<type>>& data,
                              const std::shared_ptr<IDataTransmitter>& transmitter, const bool replay_mode)

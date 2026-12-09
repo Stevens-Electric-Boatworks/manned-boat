@@ -1,4 +1,4 @@
-#include "shore_comms_cpp/data_loggers/CellLogger.hpp"
+#include <shore_comms_cpp/data_loggers/CellLogger.hpp>
 
 CellLogger::CellLogger(const std::shared_ptr<IDataReceiver<type>>& data,
                        const std::shared_ptr<IDataTransmitter>& transmitter, const bool replay_mode)

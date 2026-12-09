@@ -8,23 +8,24 @@
 #include "rcl_interfaces/msg/log.hpp"
 #include "shore_comms_cpp/DataLoggers.hpp"
 #include "shore_comms_cpp/Helpers.hpp"
-#include "shore_comms_cpp/data_loggers/AlarmResolveLogger.hpp"
-#include "shore_comms_cpp/data_loggers/AlarmsLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSCellVoltageLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSMcuSummaryLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSPackSummaryLogger.hpp"
-#include "shore_comms_cpp/data_loggers/BMSSOCSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/AlarmResolveLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/AlarmsLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSCellVoltageLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSMcuSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSPackSummaryLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/BMSSOCSummaryLogger.hpp"
 #include "shore_comms_cpp/data_loggers/BoatTimeLogger.hpp"
-#include "shore_comms_cpp/data_loggers/CANBusStateLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/CANBusStateLogger.hpp"
 #include "shore_comms_cpp/data_loggers/CellLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSSatModeLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSSatsLogger.hpp"
-#include "shore_comms_cpp/data_loggers/GPSVTGLogger.hpp"
-#include "shore_comms_cpp/data_loggers/MotorDataLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSSatModeLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSSatsLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/GPSVTGLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/MotorDataLogger.hpp"
 #include "shore_comms_cpp/data_loggers/ROSOutLogger.hpp"
 #include "shore_comms_cpp/data_loggers/SysUtilLogger.hpp"
-#include "shore_comms_cpp/data_loggers/ThermistorLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/ThermistorLogger.hpp"
+#include "shore_comms_cpp/data_loggers/unmanned/FcuImuLogger.hpp"
 
 using namespace boat_data_interfaces::msg;
 
@@ -45,6 +46,16 @@ public:
         const auto boat_type = declare_param<std::string>(
             "boat_type", "manned", R"(The type of boat reported to the shore server (e.g. "manned" or "unmanned").)");
 
+        if (boat_type != "manned" && boat_type != "unmanned")
+        {
+            RCLCPP_ERROR(this->get_logger(), "The boat type %s is not valid", boat_type.c_str());
+            exit(1);
+            return;
+        }
+
+        RCLCPP_INFO(this->get_logger(), "Using %s configuration", boat_type.c_str());
+
+
         this->data_loggers = std::make_shared<DataLoggers>();
         this->data_loggers->set_replay_mode(replay_mode);
         this->data_loggers->use_websockets(this->shared_from_this(), WebsocketConfig{
@@ -61,32 +72,41 @@ public:
                 67, 40, "REPLAY MODE"
             });
         }
-
-        this->log_data<ShoreBoatAlarm, AlarmsLogger>("/alarm/shore/publish");
-        this->log_data<ShoreBoatAlarm, AlarmResolveLogger>("/alarm/shore/delatch");
         this->log_data<rcl_interfaces::msg::Log, ROSOutLogger>(ros_out_topic);
-        // Coolant sensors are currently disabled (same as the Python shore_comms node)
-        // this->log_data<InletCoolantData, InletCoolantLogger>("/electrical/temp_sensors/in");
-        // this->log_data<OutletCoolantData, OutletCoolantLogger>("/electrical/temp_sensors/out");
-        this->log_data<GPSData, GPSLogger>("/motion/gps");
-        this->log_data<GPSVTGData, GPSVTGLogger>("/motion/vtg");
-        this->log_data<GPSSVData, GPSSatsLogger>("/motion/sv");
-        this->log_data<GPGSAData, GPSSatModeLogger>("/motion/gsa");
-        this->log_data<CellData, CellLogger>("/cell");
-        this->log_data<CANMotorData, MotorDataLogger>("/motors/motorA", Motor::A);
-        this->log_data<CANMotorData, MotorDataLogger>("/motors/motorB", Motor::B);
-        this->log_data<CANBusStatus, CANBusStateLogger>("/motors/can_bus_state");
-
-        this->log_data<BMSCellVoltage, BMSCellVoltageLogger>("/bms/cell_voltage");
-        this->log_data<BMSPackSummary, BMSPackSummaryLogger>("/bms/pack_summary");
-        this->log_data<BMSSOCSummary, BMSSOCSummaryLogger>("/bms/soc_summary");
-        this->log_data<BMSMcuSummary, BMSMcuSummaryLogger>("/bms/mcu_summary");
-
-        this->log_data<CANThermistor, ThermistorLogger>("/can/cooling_temp", std::string("cooling_temp"));
-        this->log_data<CANThermistor, ThermistorLogger>("/can/bms_thermistor", std::string("booster_temp"));
-
         this->log_data<builtin_interfaces::msg::Time, BoatTimeLogger>("/boat_time");
         this->log_data<SysUtilData, SysUtilLogger>("/sys_utilization");
+        this->log_data<CellData, CellLogger>("/cell");
+
+        if (boat_type == "manned")
+        {
+            this->log_data<ShoreBoatAlarm, manned::AlarmsLogger>("/alarm/shore/publish");
+            this->log_data<ShoreBoatAlarm, manned::AlarmResolveLogger>("/alarm/shore/delatch");
+            this->log_data<GPSData, manned::GPSLogger>("/motion/gps");
+            this->log_data<GPSSVData, manned::GPSSatsLogger>("/motion/sv");
+            this->log_data<GPGSAData, manned::GPSSatModeLogger>("/motion/gsa");
+            this->log_data<CANMotorData, manned::MotorDataLogger>("/motors/motorA", 10, manned::Motor::A);
+            this->log_data<CANMotorData, manned::MotorDataLogger>("/motors/motorB", 10, manned::Motor::B);
+            this->log_data<CANBusStatus, manned::CANBusStateLogger>("/motors/can_bus_state");
+
+            this->log_data<BMSCellVoltage, manned::BMSCellVoltageLogger>("/bms/cell_voltage");
+            this->log_data<BMSPackSummary, manned::BMSPackSummaryLogger>("/bms/pack_summary");
+            this->log_data<BMSSOCSummary, manned::BMSSOCSummaryLogger>("/bms/soc_summary");
+            this->log_data<BMSMcuSummary, manned::BMSMcuSummaryLogger>("/bms/mcu_summary");
+
+            this->log_data<CANThermistor, manned::ThermistorLogger>("/can/cooling_temp", 10,
+                                                                    std::string("cooling_temp"));
+            this->log_data<CANThermistor, manned::ThermistorLogger>("/can/bms_thermistor", 10,
+                                                                    std::string("booster_temp"));
+            this->log_data<GPSVTGData, manned::GPSVTGLogger>("/motion/vtg");
+        }
+        if (boat_type == "unmanned")
+        {
+            this->log_data<sensor_msgs::msg::Imu, unmanned::FcuImuLogger>(
+                "/imu/data",
+                rclcpp::QoS(rclcpp::KeepLast(5)).reliability(rclcpp::ReliabilityPolicy::BestEffort).durability(
+                    rclcpp::DurabilityPolicy::Volatile));
+        }
+
 
         this->param_callback_handle = this->add_on_set_parameters_callback(
             [this](const std::vector<rclcpp::Parameter>& params) { return this->on_param_change(params); });
@@ -99,9 +119,9 @@ private:
     OnSetParametersCallbackHandle::SharedPtr param_callback_handle;
 
     template <typename T, typename L, typename... Args>
-    void log_data(const std::string& topic_name, Args&&... logger_args)
+    void log_data(const std::string& topic_name, const rclcpp::QoS& qos = 10, Args&&... logger_args)
     {
-        this->data_loggers->addDataLogger<T, L>(topic_name, this->shared_from_this(),
+        this->data_loggers->addDataLogger<T, L>(topic_name, this->shared_from_this(), qos,
                                                 std::forward<Args>(logger_args)...);
     }
 

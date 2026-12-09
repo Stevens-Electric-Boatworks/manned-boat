@@ -1,4 +1,5 @@
-#include "shore_comms_cpp/data_loggers/BoatTimeLogger.hpp"
+#include <shore_comms_cpp/data_loggers/BoatTimeLogger.hpp>
+
 #include "shore_comms_cpp/Helpers.hpp"
 
 BoatTimeLogger::BoatTimeLogger(const std::shared_ptr<IDataReceiver<type>>& data,

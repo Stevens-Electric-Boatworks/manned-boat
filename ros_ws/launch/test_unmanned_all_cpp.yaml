@@ -5,14 +5,17 @@ launch:
       name: "shore_uri"
       default: "wss://shore.stevenseboat.org/api"
   - arg:
+      name: "fcu_url"
+      default: "serial:///dev/ttyACM0"
+  - arg:
       name: "replay_mode"
       default: "false"
   - include:
       file: $(find-pkg-share mavros)/launch/apm.launch
       arg:
         - name: "fcu_url"
-          value: "serial:///dev/ttyACM0"
-        - name: "gcu_url"
+          value: "$(var fcu_url)"
+        - name: "gcs_url"
           value: "udp://127.0.0.1:14555@"
   - node:
       pkg: "shore_comms_cpp"

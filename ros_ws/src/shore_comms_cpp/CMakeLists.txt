@@ -5,47 +5,55 @@ if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif ()
 set(shore_comms_cpp_srcs
-        src/data_loggers/CANBusStateLogger.cpp
-        src/data_loggers/MotorDataLogger.cpp
+        src/data_loggers/manned/CANBusStateLogger.cpp
+        src/data_loggers/manned/MotorDataLogger.cpp
         src/data_loggers/BoatTimeLogger.cpp
         src/data_loggers/ROSOutLogger.cpp
-        src/data_loggers/AlarmsLogger.cpp
-        src/data_loggers/InletCoolantLogger.cpp
-        src/data_loggers/OutletCoolantLogger.cpp
-        src/data_loggers/GPSLogger.cpp
-        src/data_loggers/GPSVTGLogger.cpp
-        src/data_loggers/AlarmResolveLogger.cpp
-        src/data_loggers/GPSSatsLogger.cpp
-        src/data_loggers/GPSSatModeLogger.cpp
+        src/data_loggers/manned/AlarmsLogger.cpp
+        src/data_loggers/manned/InletCoolantLogger.cpp
+        src/data_loggers/manned/OutletCoolantLogger.cpp
+        src/data_loggers/manned/GPSLogger.cpp
+        src/data_loggers/manned/GPSVTGLogger.cpp
+        src/data_loggers/manned/AlarmResolveLogger.cpp
+        src/data_loggers/manned/GPSSatsLogger.cpp
+        src/data_loggers/manned/GPSSatModeLogger.cpp
         src/data_loggers/CellLogger.cpp
-        src/data_loggers/BMSCellVoltageLogger.cpp
-        src/data_loggers/BMSPackSummaryLogger.cpp
-        src/data_loggers/BMSSOCSummaryLogger.cpp
-        src/data_loggers/BMSMcuSummaryLogger.cpp
-        src/data_loggers/ThermistorLogger.cpp
+        src/data_loggers/manned/BMSCellVoltageLogger.cpp
+        src/data_loggers/manned/BMSPackSummaryLogger.cpp
+        src/data_loggers/manned/BMSSOCSummaryLogger.cpp
+        src/data_loggers/manned/BMSMcuSummaryLogger.cpp
+        src/data_loggers/manned/ThermistorLogger.cpp
         src/data_loggers/SysUtilLogger.cpp
         src/data_transmitter/WebsocketDataTransmitter.cpp
         src/DataLoggers.cpp
 
+        # unmanned
+        src/data_loggers/unmanned/FCUImuLogger.cpp
+
+
         # One file per message type: explicit ROSDataReceiver<T> instantiations
         src/data_receivers/instantiations/LogReceiver.cpp
         src/data_receivers/instantiations/TimeReceiver.cpp
-        src/data_receivers/instantiations/CANBusStatusReceiver.cpp
-        src/data_receivers/instantiations/CANMotorDataReceiver.cpp
-        src/data_receivers/instantiations/ShoreBoatAlarmReceiver.cpp
-        src/data_receivers/instantiations/InletCoolantDataReceiver.cpp
-        src/data_receivers/instantiations/OutletCoolantDataReceiver.cpp
-        src/data_receivers/instantiations/GPSDataReceiver.cpp
-        src/data_receivers/instantiations/GPSVTGDataReceiver.cpp
-        src/data_receivers/instantiations/GPSSVDataReceiver.cpp
-        src/data_receivers/instantiations/GPGSADataReceiver.cpp
         src/data_receivers/instantiations/CellDataReceiver.cpp
-        src/data_receivers/instantiations/BMSCellVoltageReceiver.cpp
-        src/data_receivers/instantiations/BMSPackSummaryReceiver.cpp
-        src/data_receivers/instantiations/BMSSOCSummaryReceiver.cpp
-        src/data_receivers/instantiations/BMSMcuSummaryReceiver.cpp
-        src/data_receivers/instantiations/CANThermistorReceiver.cpp
         src/data_receivers/instantiations/SysUtilDataReceiver.cpp
+        # manned-only message types
+        src/data_receivers/instantiations/manned/CANBusStatusReceiver.cpp
+        src/data_receivers/instantiations/manned/CANMotorDataReceiver.cpp
+        src/data_receivers/instantiations/manned/ShoreBoatAlarmReceiver.cpp
+        src/data_receivers/instantiations/manned/InletCoolantDataReceiver.cpp
+        src/data_receivers/instantiations/manned/OutletCoolantDataReceiver.cpp
+        src/data_receivers/instantiations/manned/GPSDataReceiver.cpp
+        src/data_receivers/instantiations/manned/GPSVTGDataReceiver.cpp
+        src/data_receivers/instantiations/manned/GPSSVDataReceiver.cpp
+        src/data_receivers/instantiations/manned/GPGSADataReceiver.cpp
+        src/data_receivers/instantiations/manned/BMSCellVoltageReceiver.cpp
+        src/data_receivers/instantiations/manned/BMSPackSummaryReceiver.cpp
+        src/data_receivers/instantiations/manned/BMSSOCSummaryReceiver.cpp
+        src/data_receivers/instantiations/manned/BMSMcuSummaryReceiver.cpp
+        src/data_receivers/instantiations/manned/CANThermistorReceiver.cpp
+
+        #unmanned
+        src/data_receivers/instantiations/unmanned/FcuImuDataReceiver.cpp
 )
 set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 
@@ -53,6 +61,8 @@ set(USE_TLS ON CACHE BOOL "Enable TLS support for IXWebSocket")
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(tf2 REQUIRED)
 find_package(boat_data_interfaces REQUIRED)
 find_package(boat_common_libs_cpp REQUIRED)
 
@@ -65,8 +75,10 @@ target_link_libraries(shore_comms_core
         PUBLIC
         rclcpp::rclcpp
         ${std_msgs_TARGETS}
+        ${sensor_msgs_TARGETS}
         ${boat_data_interfaces_TARGETS}
         ${boat_common_libs_cpp_TARGETS}
+        ${tf2_TARGETS}
         ixwebsocket
 )
 

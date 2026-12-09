@@ -13,10 +13,10 @@ public:
     // Subscribes to topic_name and forwards its messages to a new logger of type L.
     // Any extra arguments are passed to L's constructor after the standard ones.
     template<typename T, typename L, typename... Args>
-    void addDataLogger(const std::string &topic_name, rclcpp::Node::SharedPtr node, Args &&... logger_args) {
+    void addDataLogger(const std::string &topic_name, rclcpp::Node::SharedPtr node, const rclcpp::QoS& qos = 10, Args &&... logger_args) {
         RCLCPP_INFO(node->get_logger(), "Logging <%s> with custom msg of <%s>",
                     topic_name.c_str(), rosidl_generator_traits::name<T>());
-        auto data_receiver = std::make_shared<ROSDataReceiver<T> >(topic_name, node);
+        auto data_receiver = std::make_shared<ROSDataReceiver<T> >(topic_name, node, qos);
         auto data_logger = std::make_shared<L>(data_receiver, this->data_transmitter, replay_mode,
                                                std::forward<Args>(logger_args)...);
 

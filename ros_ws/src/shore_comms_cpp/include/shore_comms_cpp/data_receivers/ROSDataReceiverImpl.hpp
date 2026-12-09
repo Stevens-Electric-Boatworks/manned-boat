@@ -9,12 +9,12 @@
 
 template<typename T>
 ROSDataReceiver<T>::ROSDataReceiver(const std::string &topic_name,
-                                    rclcpp::Node::SharedPtr &node)
+                                    rclcpp::Node::SharedPtr &node, const rclcpp::QoS& qos)
     : IDataReceiver<T>(topic_name),
       node_(node) {
     // Create ROS subscription
     sub_ = node_->create_subscription<T>(
-        topic_name, 10,
+        topic_name, qos,
         [this](T data_msg) {
             this->on_data(data_msg);
         });

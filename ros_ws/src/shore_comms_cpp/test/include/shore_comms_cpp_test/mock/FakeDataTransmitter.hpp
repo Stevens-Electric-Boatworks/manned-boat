@@ -4,7 +4,7 @@
 
 #pragma once
 #include "shore_comms_cpp/IDataTransmitter.h"
-#include "shore_comms_cpp/data_loggers/CANBusStateLogger.hpp"
+#include "shore_comms_cpp/data_loggers/manned/CANBusStateLogger.hpp"
 
 
 class FakeDataTransmitter : public IDataTransmitter {

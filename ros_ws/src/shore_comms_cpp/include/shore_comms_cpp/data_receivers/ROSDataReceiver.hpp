@@ -19,7 +19,7 @@ template<typename T>
 class ROSDataReceiver : public IDataReceiver<T> {
 public:
     explicit ROSDataReceiver(const std::string &topic_name,
-                             rclcpp::Node::SharedPtr &node);
+                             rclcpp::Node::SharedPtr &node, const rclcpp::QoS& qos = 10);
 
     void on_data(T data_msg) override {
         if (this->callback) {

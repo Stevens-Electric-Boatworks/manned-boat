@@ -16,6 +16,7 @@
     <depend>rclcpp</depend>
     <depend>std_msgs</depend>
     <depend>boat_data_interfaces</depend>
+    <depend>sensor_msgs</depend>
     <depend>boat_common_libs_cpp</depend>
     <depend>libixwebsocket</depend>
     <export>
